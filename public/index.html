@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>문서 PDF 변환기</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 3rem;
+        }
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        .upload-area {
+            background: white;
+            border-radius: 12px;
+            padding: 3rem;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            border: 2px dashed #e5e7eb;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        .upload-area.dragover {
+            border-color: #667eea;
+            background-color: #f9fafb;
+        }
+        .upload-icon {
+            width: 64px;
+            height: 64px;
+            margin: 0 auto 1rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+        }
+        .upload-text {
+            color: #374151;
+            margin-bottom: 1rem;
+        }
+        .upload-text h3 {
+            font-size: 1.25rem;
+            margin-bottom: 0.5rem;
+        }
+        .upload-text p {
+            color: #6b7280;
+            font-size: 0.875rem;
+        }
+        .file-input {
+            display: none;
+        }
+        .upload-button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 0.75rem 2rem;
+            border-radius: 8px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+        .upload-button:hover {
+            transform: translateY(-2px);
+        }
+        .progress-section {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            margin-top: 2rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            display: none;
+        }
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background-color: #e5e7eb;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 1rem;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 4px;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        .progress-text {
+            text-align: center;
+            color: #6b7280;
+            font-size: 0.875rem;
+        }
+        .supported-formats {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-top: 2rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+        .supported-formats h4 {
+            color: #374151;
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+        }
+        .format-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 0.75rem;
+        }
+        .format-item {
+            padding: 0.5rem 1rem;
+            background-color: #f9fafb;
+            border-radius: 6px;
+            font-size: 0.875rem;
+            color: #6b7280;
+            text-align: center;
+        }
+        .error-message {
+            background-color: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #dc2626;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-top: 1rem;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>📄 문서 PDF 변환기</h1>
+            <p>Word, Excel, PowerPoint, 이미지 파일을 PDF로 변환하세요</p>
+        </header>
+
+        <main>
+            <section class="upload-area" id="uploadArea">
+                <div class="upload-icon">📁</div>
+                <div class="upload-text">
+                    <h3>파일을 드래그하거나 클릭하여 업로드하세요</h3>
+                    <p>최대 파일 크기: 25MB</p>
+                </div>
+                <input type="file" id="fileInput" class="file-input" accept=".doc,.docx,.xls,.xlsx,.ppt,.pptx,.jpg,.jpeg,.png,.gif,.bmp" multiple>
+                <button class="upload-button" onclick="document.getElementById('fileInput').click()">
+                    파일 선택
+                </button>
+            </section>
+
+            <section class="progress-section" id="progressSection">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <div class="progress-text" id="progressText">파일 처리 중...</div>
+            </section>
+
+            <div class="error-message" id="errorMessage"></div>
+
+            <section class="supported-formats">
+                <h4>지원하는 파일 형식</h4>
+                <div class="format-grid">
+                    <div class="format-item">📝 Word (.doc, .docx)</div>
+                    <div class="format-item">📊 Excel (.xls, .xlsx)</div>
+                    <div class="format-item">📈 PowerPoint (.ppt, .pptx)</div>
+                    <div class="format-item">🖼️ 이미지 (.jpg, .png, .gif)</div>
+                </div>
+                <p style="margin-top: 1rem; color: #dc2626; font-size: 0.875rem;">
+                    ⚠️ HWP 파일은 현재 지원되지 않습니다
+                </p>
+            </section>
+        </main>
+    </div>
+
+    <script type="module" src="/src/main.tsx"></script>
+</body>
+</html>

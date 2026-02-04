@@ -1,0 +1,14 @@
+name = "doc-to-pdf-converter"
+compatibility_date = "2025-07-18"
+compatibility_flags = ["nodejs_compat"]
+
+[[r2_buckets]]
+binding = "DOCUMENT_BUCKET"
+bucket_name = "document-storage"
+
+[env.production.vars]
+ENVIRONMENT = "production"
+GOOGLE_API_KEY = ""
+
+[env.preview.vars]
+ENVIRONMENT = "preview"
